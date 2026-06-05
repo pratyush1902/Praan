@@ -67,20 +67,23 @@ export default function Sidebar() {
   const role = (profile?.role ?? 'user') as UserRole
   const rc = roleConfig[role]
 
-  // Filter links dynamically based on role, gender, and health goals
+  // Filter links dynamically based on role, gender, and category
   let navItems = navConfig[role]
   if (role === 'user' && profile) {
+    const cat = profile.health_category || profile.medical_conditions?.find(c => c.startsWith('Category:'))?.split(': ')[1] || 'lifestyle'
+    
     navItems = navItems.filter((item) => {
-      if (item.label === "Women's Health") {
-        return profile.gender === 'Female'
+      if (cat === 'child') {
+        return ['Dashboard', 'Appointments', 'Medical Records', 'Child Health', 'Profile'].includes(item.label)
       }
-      if (item.label === "Child Health") {
-        const hasFamilyGoal = profile.health_goals?.some(g => 
-          g.toLowerCase().includes('family') || 
-          g.toLowerCase().includes('child') ||
-          g.toLowerCase().includes('pediatric')
-        )
-        return profile.gender === 'Female' || !!hasFamilyGoal
+      if (cat === 'female') {
+        return ['Dashboard', 'Appointments', 'Medical Records', 'Women\'s Health', 'Profile'].includes(item.label)
+      }
+      if (cat === 'lifestyle') {
+        return ['Dashboard', 'Appointments', 'Medical Records', 'Health Metrics', 'Lifestyle Monitor', 'Profile'].includes(item.label)
+      }
+      if (cat === 'mental') {
+        return ['Dashboard', 'Appointments', 'Medical Records', 'Profile'].includes(item.label)
       }
       return true
     })
@@ -173,10 +176,11 @@ export default function Sidebar() {
         <div className="px-2 pb-3">
           <button
             onClick={signOut}
-            id="sign-out-btn"
+            id="btn-app-logout"
+            type="button"
             className="nav-item w-full"
             style={{ justifyContent: collapsed ? 'center' : 'flex-start' }}>
-            <LogOut className="w-4 h-4 shrink-0" />
+            <LogOut className="w-4.5 h-4.5 shrink-0" style={{ width: '1.1rem', height: '1.1rem' }} />
             {!collapsed && <span>Sign Out</span>}
           </button>
         </div>

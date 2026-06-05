@@ -6,20 +6,16 @@ import { useState, useEffect } from 'react'
 import {
   Calendar as CalendarIcon,
   Clock,
-  Filter,
   Plus,
   Search,
   Users,
   Video,
-  Stethoscope,
   X,
   Loader2,
   CheckCircle,
   Database,
   Info,
-  DollarSign,
   Briefcase,
-  AlertTriangle,
   Play,
   ClipboardList
 } from 'lucide-react'
@@ -28,7 +24,7 @@ import { useUser } from '@/hooks/useUser'
 
 // Doctor Profile Interface
 interface DoctorProfile {
-  id: string // UUID mapped
+  id: string
   name: string
   specialty: string
   experience: number
@@ -39,7 +35,7 @@ interface DoctorProfile {
 
 // Appointment Interface
 interface Appointment {
-  id: string // UUID or random string
+  id: string
   doctor_id: string
   doctor_name: string
   specialty: string
@@ -47,91 +43,13 @@ interface Appointment {
   time: string
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled'
   notes: string
-  sync_type: 'Supabase' | 'Memory Sync'
 }
 
-// 4 Predefined Core Specialists
-const PREDEFINED_DOCTORS: DoctorProfile[] = [
-  {
-    id: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d',
-    name: 'Dr. Sarah Mitchell',
-    specialty: 'Cardiologist',
-    experience: 12,
-    availability: 'Mon, Wed, Fri (9:00 AM - 1:00 PM)',
-    fee: 150,
-    avatar: 'SM'
-  },
-  {
-    id: 'b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e',
-    name: 'Dr. James Park',
-    specialty: 'General Practitioner',
-    experience: 8,
-    availability: 'Tue, Thu (2:00 PM - 6:00 PM)',
-    fee: 100,
-    avatar: 'JP'
-  },
-  {
-    id: 'c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f',
-    name: 'Dr. Elena Vasquez',
-    specialty: 'Dermatologist',
-    experience: 10,
-    availability: 'Mon, Thu (10:00 AM - 3:00 PM)',
-    fee: 120,
-    avatar: 'EV'
-  },
-  {
-    id: 'd4e5f6a7-b8c9-0d1e-2f3a-4b5c6d7e8f9a',
-    name: 'Dr. Michael Chen',
-    specialty: 'Neurologist',
-    experience: 15,
-    availability: 'Wed, Fri (1:00 PM - 5:00 PM)',
-    fee: 200,
-    avatar: 'MC'
-  }
-]
-
-// Default initial appointments for a rich prototype display
-const INITIAL_APPOINTMENTS: Appointment[] = [
-  {
-    id: 'apt-mock-1',
-    doctor_id: 'a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d',
-    doctor_name: 'Dr. Sarah Mitchell',
-    specialty: 'Cardiologist',
-    date: '2026-06-03',
-    time: '10:30 AM',
-    status: 'confirmed',
-    notes: 'Routine cardiovascular screening checkup.',
-    sync_type: 'Memory Sync'
-  },
-  {
-    id: 'apt-mock-2',
-    doctor_id: 'b2c3d4e5-f6a7-8b9c-0d1e-2f3a4b5c6d7e',
-    doctor_name: 'Dr. James Park',
-    specialty: 'General Practitioner',
-    date: '2026-06-07',
-    time: '02:00 PM',
-    status: 'pending',
-    notes: 'Chronic fatigue evaluation review.',
-    sync_type: 'Memory Sync'
-  },
-  {
-    id: 'apt-mock-3',
-    doctor_id: 'c3d4e5f6-a7b8-9c0d-1e2f-3a4b5c6d7e8f',
-    doctor_name: 'Dr. Elena Vasquez',
-    specialty: 'Dermatologist',
-    date: '2026-05-20',
-    time: '11:30 AM',
-    status: 'completed',
-    notes: 'Post-inflammatory hyperpigmentation audit.',
-    sync_type: 'Memory Sync'
-  }
-]
-
 const STATUS_CLASSES: Record<string, string> = {
-  pending: 'text-orange-400 bg-orange-500/10 border-orange-500/30',
-  confirmed: 'text-[var(--success)] bg-emerald-500/10 border-emerald-500/30',
-  completed: 'text-[var(--cyan)] bg-cyan-500/10 border-cyan-500/30',
-  cancelled: 'text-red-400 bg-red-500/10 border-red-500/30'
+  pending: 'text-amber-400 bg-amber-950/20 border-amber-900/30',
+  confirmed: 'text-sky-400 bg-sky-950/20 border-sky-900/30',
+  completed: 'text-emerald-400 bg-emerald-950/20 border-emerald-900/30',
+  cancelled: 'text-text-muted bg-bg-surface-2 border border-border'
 }
 
 export default function UserAppointmentsPage() {
@@ -139,8 +57,8 @@ export default function UserAppointmentsPage() {
   const { user } = useUser()
 
   // State managers
-  const [doctors, setDoctors] = useState<DoctorProfile[]>(PREDEFINED_DOCTORS)
-  const [appointments, setAppointments] = useState<Appointment[]>(INITIAL_APPOINTMENTS)
+  const [doctors, setDoctors] = useState<DoctorProfile[]>([])
+  const [appointments, setAppointments] = useState<Appointment[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [syncStatus, setSyncStatus] = useState<'synced' | 'syncing'>('synced')
 
@@ -156,7 +74,7 @@ export default function UserAppointmentsPage() {
   // Simulation Consult Modal
   const [activeConsultSession, setActiveConsultSession] = useState<Appointment | null>(null)
 
-  // Filter history tabs: 'all' | 'upcoming' | 'completed' | 'cancelled'
+  // Filter tabs: 'all' | 'upcoming' | 'completed' | 'cancelled'
   const [activeFilterTab, setActiveFilterTab] = useState<'all' | 'upcoming' | 'completed' | 'cancelled'>('all')
 
   const availableSlots = [
@@ -168,137 +86,102 @@ export default function UserAppointmentsPage() {
     '04:30 PM'
   ]
 
-  // Fetch profiles from Supabase and match appointments
-  useEffect(() => {
+  // Fetch doctors and appointments from Supabase
+  const fetchDoctorsAndAppointments = async () => {
     if (!user) return
+    setSyncStatus('syncing')
+    try {
+      // 1. Fetch doctor profiles
+      const { data: dbDoctors, error: docError } = await supabase
+        .from('doctor_profiles')
+        .select(`
+          id,
+          specialty,
+          years_exp,
+          consultation_fee,
+          profiles:id (
+            full_name
+          )
+        `)
 
-    const fetchDatabaseData = async () => {
-      setSyncStatus('syncing')
-      try {
-        // Try fetching additional doctor profiles from database if seeded
-        const { data: dbDoctors, error: docError } = await supabase
-          .from('doctor_profiles')
-          .select('*, id:profiles(full_name)')
+      if (docError) throw docError
 
-        if (dbDoctors && dbDoctors.length > 0) {
-          const formattedDbDoctors: DoctorProfile[] = dbDoctors.map((doc: any) => ({
-            id: doc.id,
-            name: doc.profiles?.full_name || 'Dr. Practitioner',
-            specialty: doc.specialty || 'General Practitioner',
-            experience: doc.years_exp || 5,
-            availability: 'Mon - Fri (Avail slots)',
-            fee: parseFloat(doc.consultation_fee || 80),
-            avatar: doc.profiles?.full_name?.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() || 'Dr'
-          }))
-          // Merge avoiding duplicates
-          setDoctors(prev => {
-            const merged = [...prev]
-            formattedDbDoctors.forEach(fd => {
-              if (!merged.find(m => m.id === fd.id)) {
-                merged.push(fd)
-              }
-            })
-            return merged
-          })
-        }
-
-        // Fetch user appointments from Supabase
-        const { data: dbAppointments, error: aptError } = await supabase
-          .from('appointments')
-          .select('*')
-          .order('scheduled_at', { ascending: false })
-
-        if (aptError) throw aptError
-
-        if (dbAppointments && dbAppointments.length > 0) {
-          const formattedApts: Appointment[] = dbAppointments.map((apt: any) => {
-            // Find doctor detail matching doctor_id
-            const doc = doctors.find(d => d.id === apt.doctor_id) || PREDEFINED_DOCTORS.find(d => d.id === apt.doctor_id)
-            const scheduledDate = new Date(apt.scheduled_at)
-            
-            return {
-              id: apt.id,
-              doctor_id: apt.doctor_id,
-              doctor_name: doc ? doc.name : 'Seeded Doctor',
-              specialty: doc ? doc.specialty : 'Specialist Consultant',
-              date: scheduledDate.toISOString().split('T')[0],
-              time: scheduledDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-              status: apt.status as any,
-              notes: apt.notes || 'Routine consultation.',
-              sync_type: 'Supabase'
-            }
-          })
-
-          // Merge Supabase entries with predefined local mock entries (ensuring duplicates are handled)
-          setAppointments(prev => {
-            const merged = [...prev.filter(p => p.sync_type === 'Memory Sync')]
-            formattedApts.forEach(fa => {
-              if (!merged.find(m => m.id === fa.id)) {
-                merged.unshift(fa)
-              }
-            })
-            return merged
-          })
-        }
-
-      } catch (err) {
-        console.error('Error fetching appointments:', err)
-      } finally {
-        setSyncStatus('synced')
+      let doctorList: DoctorProfile[] = []
+      if (dbDoctors && dbDoctors.length > 0) {
+        doctorList = dbDoctors.map((doc: any) => ({
+          id: doc.id,
+          name: doc.profiles?.full_name || 'Dr. Practitioner',
+          specialty: doc.specialty || 'General Practitioner',
+          experience: doc.years_exp || 5,
+          availability: 'Mon - Fri (9:00 AM - 5:00 PM)',
+          fee: Number(doc.consultation_fee) || 80,
+          avatar: doc.profiles?.full_name?.split(' ').map((n: string) => n[0]).join('').slice(0, 2).toUpperCase() || 'DR'
+        }))
       }
-    }
+      setDoctors(doctorList)
 
-    fetchDatabaseData()
-  }, [user, supabase])
+      // 2. Fetch appointments
+      const { data: dbAppointments, error: aptError } = await supabase
+        .from('appointments')
+        .select('*')
+        .order('scheduled_at', { ascending: false })
+
+      if (aptError) throw aptError
+
+      const appointmentList: Appointment[] = (dbAppointments || []).map((apt: any) => {
+        const doc = doctorList.find(d => d.id === apt.doctor_id)
+        const dateObj = new Date(apt.scheduled_at)
+        return {
+          id: apt.id,
+          doctor_id: apt.doctor_id,
+          doctor_name: doc ? doc.name : 'Medical Consultant',
+          specialty: doc ? doc.specialty : 'Specialist Consultant',
+          date: dateObj.toLocaleDateString('default', { year: 'numeric', month: '2-digit', day: '2-digit' }),
+          time: dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          status: apt.status as any,
+          notes: apt.notes || 'Routine consultation.'
+        }
+      })
+      setAppointments(appointmentList)
+
+    } catch (err) {
+      console.error('Error fetching database data:', err)
+    } finally {
+      setSyncStatus('synced')
+    }
+  }
+
+  useEffect(() => {
+    if (user) {
+      fetchDoctorsAndAppointments()
+    }
+  }, [user])
 
   // Booking submit action
   const handleBookAppointment = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!selectedDoctor || !bookingDate) return
+    if (!selectedDoctor || !bookingDate || !user) return
 
     setSavingAppointment(true)
     setSyncStatus('syncing')
 
     try {
       const scheduledDateTime = new Date(`${bookingDate} ${bookingTime.replace(' AM', ':00').replace(' PM', ':00')}`).toISOString()
-      let newAptId = Date.now().toString()
-      let syncedType: 'Supabase' | 'Memory Sync' = 'Memory Sync'
 
-      if (user) {
-        // Try committing to database
-        const { data, error } = await supabase
-          .from('appointments')
-          .insert({
-            patient_id: user.id,
-            doctor_id: selectedDoctor.id,
-            scheduled_at: scheduledDateTime,
-            status: 'pending',
-            notes: bookingNotes
-          })
-          .select()
+      const { error } = await supabase
+        .from('appointments')
+        .insert({
+          patient_id: user.id,
+          doctor_id: selectedDoctor.id,
+          scheduled_at: scheduledDateTime,
+          status: 'pending',
+          notes: bookingNotes
+        })
 
-        if (error) {
-          console.warn('Database reject (missing doctor accounts). Activating graceful memory-sync fallback.', error.message)
-        } else if (data && data[0]) {
-          newAptId = data[0].id
-          syncedType = 'Supabase'
-        }
-      }
+      if (error) throw error
 
-      const newApt: Appointment = {
-        id: newAptId,
-        doctor_id: selectedDoctor.id,
-        doctor_name: selectedDoctor.name,
-        specialty: selectedDoctor.specialty,
-        date: bookingDate,
-        time: bookingTime,
-        status: 'pending',
-        notes: bookingNotes || 'No notes added.',
-        sync_type: syncedType
-      }
-
-      setAppointments(prev => [newApt, ...prev])
       setBookingSuccess(true)
+      await fetchDoctorsAndAppointments()
 
       setTimeout(() => {
         setShowBookingModal(false)
@@ -308,7 +191,7 @@ export default function UserAppointmentsPage() {
       }, 1500)
 
     } catch (err) {
-      console.error('Graceful book error:', err)
+      console.error('Error booking appointment:', err)
     } finally {
       setSavingAppointment(false)
       setSyncStatus('synced')
@@ -319,19 +202,17 @@ export default function UserAppointmentsPage() {
   const handleCancelAppointment = async (aptId: string) => {
     setSyncStatus('syncing')
     try {
-      const targetApt = appointments.find(a => a.id === aptId)
-      if (targetApt && targetApt.sync_type === 'Supabase' && user) {
-        await supabase
+      if (user) {
+        const { error } = await supabase
           .from('appointments')
           .update({ status: 'cancelled' })
           .eq('id', aptId)
-      }
 
-      setAppointments(prev =>
-        prev.map(apt => (apt.id === aptId ? { ...apt, status: 'cancelled' } : apt))
-      )
+        if (error) throw error
+        await fetchDoctorsAndAppointments()
+      }
     } catch (err) {
-      console.error(err)
+      console.error('Error cancelling appointment:', err)
     } finally {
       setSyncStatus('synced')
     }
@@ -344,143 +225,139 @@ export default function UserAppointmentsPage() {
       d.specialty.toLowerCase().includes(searchQuery.toLowerCase())
   )
 
-  const getFilteredAppointments = () => {
-    return appointments.filter(apt => {
-      if (activeFilterTab === 'all') return true
-      if (activeFilterTab === 'upcoming') return apt.status === 'pending' || apt.status === 'confirmed'
-      if (activeFilterTab === 'completed') return apt.status === 'completed'
-      if (activeFilterTab === 'cancelled') return apt.status === 'cancelled'
-      return true
-    })
-  }
-
-  const activeApts = getFilteredAppointments()
+  const activeApts = appointments.filter(apt => {
+    if (activeFilterTab === 'all') return true
+    if (activeFilterTab === 'upcoming') return apt.status === 'pending' || apt.status === 'confirmed'
+    if (activeFilterTab === 'completed') return apt.status === 'completed'
+    if (activeFilterTab === 'cancelled') return apt.status === 'cancelled'
+    return true
+  })
 
   return (
-    <div className="space-y-6 animate-fade-in pb-12">
+    <div className="space-y-8 animate-fade-in pb-12 max-w-7xl mx-auto px-4 sm:px-6">
       
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-            Doctor Consultation Command Portal
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">
+            Book a Consultation
           </h1>
-          <p className="text-xs text-[var(--text-muted)] mt-1">
-            Browse highly detailed medical specialists, schedule clinical checkups, and oversee consultation history.
+          <p className="text-sm text-text-secondary mt-1">
+            Find doctors, schedule visits, and view your appointment history.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           {syncStatus === 'syncing' ? (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1E3A5F] bg-[#0D1626]/40 text-xs font-mono text-[var(--cyan)] uppercase animate-pulse">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-bg-surface-2 text-xs font-semibold text-text-muted uppercase animate-pulse">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>SYNCING DATA...</span>
+              <span>Saving changes...</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#1E3A5F]/40 bg-[#0A1224]/30 text-xs font-mono text-[var(--text-muted)] uppercase">
-              <Database className="w-3.5 h-3.5 text-[var(--success)]" />
-              <span>SUPABASE SYNCED</span>
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-950/50 bg-emerald-950/20 text-xs font-semibold text-emerald-400 uppercase">
+              <Database className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Database Connected</span>
             </div>
           )}
         </div>
       </div>
 
       {/* Row: Doctor Directory Grid */}
-      <div>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-            <Users className="w-4.5 h-4.5 text-[var(--cyan)]" />
-            <span>Consultant Directory</span>
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+            <Users className="w-4.5 h-4.5 text-text-secondary" />
+            <span>Available Doctors</span>
           </h3>
 
           {/* Search filter */}
           <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[var(--text-muted)]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-text-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by specialty or doctor..."
-              className="input-field text-xs pl-9 py-1.5"
+              className="w-full bg-bg-surface-2 border border-border rounded-xl py-2 pl-9 pr-4 text-xs text-white focus:outline-none focus:border-brand-cyan transition-colors"
             />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          {filteredDoctors.map((doc) => (
-            <div
-              key={doc.id}
-              className="glass-card p-5 border border-[#1E3A5F]/50 flex flex-col justify-between h-64 hover:-translate-y-1 hover:border-[var(--cyan)]/40 hover:shadow-[0_0_20px_rgba(0,212,255,0.08)] transition-all duration-300">
-              
-              <div className="flex items-center gap-3.5">
-                {/* Monogram avatar */}
-                <div className="w-11 h-11 rounded-xl bg-cyan-500/10 border border-[var(--cyan)]/30 text-[var(--cyan)] flex items-center justify-center font-bold text-sm shadow-[0_0_10px_rgba(0,212,255,0.15)]">
-                  {doc.avatar}
-                </div>
+        {filteredDoctors.length === 0 ? (
+          <div className="p-12 text-center bg-bg-surface border border-border rounded-2xl text-text-secondary max-w-xl mx-auto shadow-sm">
+            <Users className="w-12 h-12 text-text-muted mx-auto mb-3" />
+            <h4 className="text-md font-bold text-white">No doctors available</h4>
+            <p className="text-xs text-text-muted mt-1">There are no doctors registered in the network matching your search.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+            {filteredDoctors.map((doc) => (
+              <div
+                key={doc.id}
+                className="bg-bg-surface p-5 border border-border rounded-2xl flex flex-col justify-between h-64 hover:border-brand-cyan/50 hover:shadow-[0_0_15px_rgba(0,212,255,0.1)] transition-all">
                 
-                <div>
-                  <h4 className="text-xs font-bold text-[var(--text-primary)]">{doc.name}</h4>
-                  <span className="text-[10px] text-[var(--cyan)] font-semibold uppercase tracking-wider block mt-0.5">
-                    {doc.specialty}
-                  </span>
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-xl bg-brand-cyan/10 border border-brand-cyan/20 text-brand-cyan flex items-center justify-center font-bold text-sm">
+                    {doc.avatar}
+                  </div>
+                  
+                  <div>
+                    <h4 className="text-sm font-bold text-white">{doc.name}</h4>
+                    <span className="text-xs text-brand-cyan font-semibold uppercase tracking-wider block mt-0.5">
+                      {doc.specialty}
+                    </span>
+                  </div>
                 </div>
+
+                <div className="space-y-2 py-3 border-y border-border my-1">
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-text-secondary font-medium">Experience</span>
+                    <span className="font-bold text-white">{doc.experience} Years</span>
+                  </div>
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-text-secondary font-medium">Fee</span>
+                    <span className="font-bold text-emerald-400">${doc.fee}</span>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="text-[10px] font-bold text-text-muted uppercase">Availability</span>
+                    <p className="text-xs text-text-secondary leading-none truncate font-medium">
+                      {doc.availability}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setSelectedDoctor(doc)
+                    setShowBookingModal(true)
+                  }}
+                  className="w-full py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-lg text-xs font-bold tracking-wider cursor-pointer transition-all flex items-center justify-center gap-1 btn-primary">
+                  <Plus className="w-3.5 h-3.5 text-white" />
+                  <span>BOOK VISIT</span>
+                </button>
+
               </div>
-
-              {/* Bio summary */}
-              <div className="space-y-2 py-3 border-y border-[#1E3A5F]/40 my-1">
-                <div className="flex justify-between items-center text-[10.5px]">
-                  <span className="text-[var(--text-muted)] flex items-center gap-1 font-mono uppercase tracking-wider text-[9px]"><Briefcase className="w-3.5 h-3.5 text-[#1E3A5F]" /> EXP</span>
-                  <span className="font-semibold text-[var(--text-primary)] font-mono">{doc.experience} Years</span>
-                </div>
-                <div className="flex justify-between items-center text-[10.5px]">
-                  <span className="text-[var(--text-muted)] flex items-center gap-1 font-mono uppercase tracking-wider text-[9px]"><DollarSign className="w-3.5 h-3.5 text-[#1E3A5F]" /> FEE</span>
-                  <span className="font-semibold text-[var(--success)] font-mono">${doc.fee}</span>
-                </div>
-                <div className="space-y-0.5">
-                  <span className="text-[8px] font-bold font-mono text-[var(--text-secondary)] uppercase">AVAILABILITY</span>
-                  <p className="text-[9px] text-[var(--text-muted)] font-mono leading-none truncate uppercase">
-                    {doc.availability}
-                  </p>
-                </div>
-              </div>
-
-              {/* Booking trigger */}
-              <button
-                onClick={() => {
-                  setSelectedDoctor(doc)
-                  setShowBookingModal(true)
-                }}
-                className="btn-primary py-2 flex items-center justify-center gap-1.5 text-xs font-bold tracking-wider cursor-pointer">
-                <Plus className="w-3.5 h-3.5 text-[var(--cyan)]" />
-                <span>BOOK APPOINTMENT</span>
-              </button>
-
-            </div>
-          ))}
-          {filteredDoctors.length === 0 && (
-            <div className="sm:col-span-4 p-8 text-center glass-card border-dashed border-[#1E3A5F]/50">
-              <p className="text-xs text-[var(--text-muted)]">No doctors found matching "{searchQuery}"</p>
-            </div>
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Row: Consultation History panel */}
-      <div className="glass-card p-5 border border-[#1E3A5F]/50">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-            <ClipboardList className="w-4.5 h-4.5 text-[var(--cyan)]" />
-            <span>Consultation History & Telemetry Logs</span>
+      <div className="bg-bg-surface p-5 border border-border rounded-2xl shadow-sm space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+            <ClipboardList className="w-4.5 h-4.5 text-text-secondary" />
+            <span>Appointment History</span>
           </h3>
 
-          {/* History filter switcher tabs */}
-          <div className="flex rounded-lg bg-[#050B18]/60 p-0.5 border border-[#1E3A5F]/40 self-start text-xs font-bold">
+          {/* History filter tabs */}
+          <div className="flex rounded-lg bg-bg-surface-2 p-0.5 border border-border self-start text-xs font-semibold">
             {(['all', 'upcoming', 'completed', 'cancelled'] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveFilterTab(tab)}
-                className={`px-3 py-1 text-[9.5px] font-bold rounded-md transition-all cursor-pointer uppercase ${
-                  activeFilterTab === tab ? 'bg-[#0D1626] text-[var(--cyan)] border border-[#1E3A5F]/60' : 'text-[var(--text-muted)] hover:text-white'
+                className={`px-3 py-1 text-[10px] font-bold rounded-md transition-all cursor-pointer uppercase ${
+                  activeFilterTab === tab ? 'bg-bg-surface-3 text-white shadow-sm border border-border' : 'text-text-secondary hover:text-white'
                 }`}>
                 {tab}
               </button>
@@ -489,63 +366,51 @@ export default function UserAppointmentsPage() {
         </div>
 
         {/* History Table */}
-        <div className="overflow-x-auto">
-          <table className="data-table text-left">
-            <thead>
-              <tr className="border-b border-[#1E3A5F]/60 text-[9px] uppercase tracking-wider text-[var(--text-secondary)] font-mono">
-                <th className="pb-3.5 font-bold">Doctor Details</th>
-                <th className="pb-3.5 font-bold">Schedule Parameters</th>
-                <th className="pb-3.5 font-bold">Log Notes</th>
-                <th className="pb-3.5 font-bold">Sync Status</th>
-                <th className="pb-3.5 font-bold">Clinical Status</th>
-                <th className="pb-3.5 font-bold text-right">Actions</th>
+        <div className="overflow-x-auto border border-border rounded-xl">
+          <table className="min-w-full divide-y divide-border text-left">
+            <thead className="bg-bg-surface-2">
+              <tr className="text-xs uppercase tracking-wider text-text-secondary font-semibold">
+                <th className="px-6 py-3">Doctor</th>
+                <th className="px-6 py-3">Date & Time</th>
+                <th className="px-6 py-3">Notes</th>
+                <th className="px-6 py-3">Status</th>
+                <th className="px-6 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-border bg-bg-surface">
               {activeApts.map((apt) => (
                 <tr
                   key={apt.id}
-                  className="border-b border-[#1E3A5F]/40 text-xs hover:bg-[#0D1626]/20 transition-colors">
+                  className="text-xs hover:bg-bg-surface-2/50 transition-colors">
                   
                   {/* Doctor Info */}
-                  <td className="py-4">
-                    <p className="font-bold text-[var(--text-primary)]">{apt.doctor_name}</p>
-                    <span className="text-[9.5px] text-[var(--cyan)] font-mono uppercase font-semibold">
+                  <td className="px-6 py-4">
+                    <p className="font-bold text-white">{apt.doctor_name}</p>
+                    <span className="text-[10px] text-brand-cyan font-semibold uppercase">
                       {apt.specialty}
                     </span>
                   </td>
 
                   {/* Schedule */}
-                  <td className="py-4 font-mono text-[11px] space-y-0.5">
+                  <td className="px-6 py-4 space-y-0.5 text-text-secondary font-medium">
                     <div className="flex items-center gap-1">
-                      <CalendarIcon className="w-3.5 h-3.5 text-[#1E3A5F]" />
+                      <CalendarIcon className="w-3.5 h-3.5 text-text-muted" />
                       <span>{apt.date}</span>
                     </div>
-                    <div className="flex items-center gap-1 text-[var(--text-muted)] text-[10px]">
-                      <Clock className="w-3 h-3" />
+                    <div className="flex items-center gap-1 text-[10px] text-text-muted">
+                      <Clock className="w-3 h-3 text-text-muted" />
                       <span>{apt.time}</span>
                     </div>
                   </td>
 
                   {/* Notes */}
-                  <td className="py-4 max-w-xs truncate text-[11px] text-[var(--text-muted)]">
+                  <td className="px-6 py-4 max-w-xs truncate text-text-secondary font-medium">
                     {apt.notes}
                   </td>
 
-                  {/* Sync status */}
-                  <td className="py-4 font-mono text-[9px]">
-                    <span className={`px-2 py-0.5 rounded font-bold border ${
-                      apt.sync_type === 'Supabase'
-                        ? 'text-[var(--success)] bg-emerald-500/5 border-emerald-500/20'
-                        : 'text-cyan-400 bg-cyan-500/5 border-cyan-500/20'
-                    }`}>
-                      {apt.sync_type.toUpperCase()}
-                    </span>
-                  </td>
-
                   {/* Status Badge */}
-                  <td className="py-4">
-                    <span className={`text-[8.5px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider font-mono ${
+                  <td className="px-6 py-4">
+                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${
                       STATUS_CLASSES[apt.status]
                     }`}>
                       {apt.status}
@@ -553,34 +418,34 @@ export default function UserAppointmentsPage() {
                   </td>
 
                   {/* Actions column */}
-                  <td className="py-4 text-right">
-                    <div className="flex items-center justify-end gap-3">
+                  <td className="px-6 py-4 text-right">
+                    <div className="flex items-center justify-end gap-3 font-semibold">
                       {apt.status === 'pending' && (
                         <button
                           onClick={() => handleCancelAppointment(apt.id)}
-                          className="text-[10px] font-bold text-red-400 hover:text-red-300 uppercase tracking-wide cursor-pointer transition-colors">
-                          CANCEL
+                          className="text-[10px] font-bold text-danger hover:text-danger-glow uppercase tracking-wide cursor-pointer transition-colors">
+                          Cancel
                         </button>
                       )}
                       
                       {apt.status === 'confirmed' && (
                         <button
                           onClick={() => setActiveConsultSession(apt)}
-                          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-cyan-500/10 hover:bg-cyan-500/20 text-[var(--cyan)] border border-cyan-500/30 text-[10px] font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all">
+                          className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-brand-cyan/10 hover:bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/30 text-[10px] font-bold uppercase tracking-wider cursor-pointer active:scale-95 transition-all">
                           <Play className="w-3 h-3 fill-current" />
-                          <span>JOIN</span>
+                          <span>JOIN CALL</span>
                         </button>
                       )}
 
                       {apt.status === 'completed' && (
-                        <span className="text-[10px] font-bold text-[var(--text-muted)] font-mono uppercase">
-                          ARCHIVED
+                        <span className="text-[10px] text-text-muted font-semibold uppercase">
+                          Completed
                         </span>
                       )}
 
                       {apt.status === 'cancelled' && (
-                        <span className="text-[10px] font-bold text-red-500/40 font-mono uppercase">
-                          INACTIVE
+                        <span className="text-[10px] text-text-muted font-semibold uppercase">
+                          Cancelled
                         </span>
                       )}
                     </div>
@@ -590,8 +455,8 @@ export default function UserAppointmentsPage() {
               ))}
               {activeApts.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-xs text-[var(--text-muted)]">
-                    No consultation logs found in this category.
+                  <td colSpan={5} className="px-6 py-8 text-center text-xs text-text-muted">
+                    No appointments found in this category.
                   </td>
                 </tr>
               )}
@@ -600,37 +465,34 @@ export default function UserAppointmentsPage() {
         </div>
       </div>
 
-      {/* 🚀 GLOWING PROTOTYPE MODAL: BOOK NEW APPOINTMENT */}
+      {/* BOOK NEW APPOINTMENT MODAL */}
       {showBookingModal && selectedDoctor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050B18]/80 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-md glass-card p-6 border border-[#1E3A5F] shadow-[0_0_40px_rgba(0,212,255,0.15)] rounded-2xl animate-scale-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-base/70 backdrop-blur-sm animate-fade-in">
+          <div className="relative w-full max-w-md bg-bg-surface p-6 border border-border-bright shadow-lg rounded-2xl animate-scale-in">
             
             <button
               onClick={() => setShowBookingModal(false)}
-              className="absolute top-4 right-4 text-[var(--text-muted)] hover:text-red-400 transition-colors cursor-pointer">
+              className="absolute top-4 right-4 text-text-muted hover:text-danger transition-colors cursor-pointer">
               <X className="w-4 h-4" />
             </button>
 
-            <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--cyan)] mb-4 flex items-center gap-2">
-              <Video className="w-4.5 h-4.5" /> Book Consultation with {selectedDoctor.name}
+            <h3 className="text-sm font-bold uppercase tracking-widest text-white mb-4 flex items-center gap-2">
+              <Video className="w-4.5 h-4.5" /> Book Consultation
             </h3>
 
             {bookingSuccess ? (
               <div className="py-8 text-center space-y-4">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/15 text-[var(--success)] flex items-center justify-center mx-auto shadow-[0_0_15px_rgba(0,229,160,0.3)] animate-bounce">
+                <div className="w-12 h-12 rounded-full bg-emerald-950/20 text-emerald-450 flex items-center justify-center mx-auto border border-emerald-900/50 animate-bounce">
                   <CheckCircle className="w-6 h-6" />
                 </div>
-                <h4 className="text-sm font-bold text-[var(--text-primary)]">Appointment Scheduled!</h4>
-                <p className="text-[9.5px] text-[var(--text-muted)] uppercase tracking-wider font-mono">
-                  Securing neural communication channel...
-                </p>
+                <h4 className="text-sm font-bold text-white">Appointment Scheduled!</h4>
               </div>
             ) : (
               <form onSubmit={handleBookAppointment} className="space-y-4">
                 
                 {/* Target Date */}
-                <div>
-                  <label className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary">
                     Target Appointment Date
                   </label>
                   <input
@@ -639,13 +501,13 @@ export default function UserAppointmentsPage() {
                     min={new Date().toISOString().split('T')[0]}
                     value={bookingDate}
                     onChange={(e) => setBookingDate(e.target.value)}
-                    className="input-field cursor-pointer text-xs"
+                    className="w-full bg-bg-surface-2 border border-border rounded-lg p-2 text-xs text-white focus:outline-none focus:border-brand-cyan transition-colors cursor-pointer input-field"
                   />
                 </div>
 
                 {/* Target Slot */}
-                <div>
-                  <label className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary mb-1">
                     Select Available Time Slot
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -656,10 +518,10 @@ export default function UserAppointmentsPage() {
                           key={slot}
                           type="button"
                           onClick={() => setBookingTime(slot)}
-                          className={`py-1.5 rounded-lg border text-[10.5px] font-bold font-mono transition-all cursor-pointer ${
+                          className={`py-1.5 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${
                             active
-                              ? 'bg-cyan-500/10 border-[var(--cyan)] text-[var(--cyan)] shadow-[0_0_10px_rgba(0,212,255,0.1)]'
-                              : 'bg-[#050B18]/40 border-[#1E3A5F]/60 text-[var(--text-muted)] hover:border-[var(--cyan)]/30 hover:text-white'
+                              ? 'bg-brand-cyan/10 border-brand-cyan text-brand-cyan'
+                              : 'bg-bg-surface-2 border-border text-text-secondary hover:border-brand-cyan/50 hover:text-white'
                           }`}>
                           {slot}
                         </button>
@@ -668,25 +530,25 @@ export default function UserAppointmentsPage() {
                   </div>
                 </div>
 
-                {/* Clinical Notes input */}
-                <div>
-                  <label className="block text-[9px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                    Clinical Symptoms / Notes
+                {/* Notes input */}
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-text-secondary">
+                    Symptoms or Consultation Notes
                   </label>
                   <textarea
                     value={bookingNotes}
                     onChange={(e) => setBookingNotes(e.target.value)}
-                    placeholder="e.g. Discuss lingering blood sugar variations, etc."
+                    placeholder="e.g. Regular cardiovascular screening checkup."
                     rows={3}
-                    className="input-field text-xs py-2 pl-3.5 resize-none h-20"
+                    className="w-full bg-bg-surface-2 border border-border rounded-lg p-2 text-xs text-white focus:outline-none focus:border-brand-cyan transition-colors resize-none h-20 input-field"
                   />
                 </div>
 
                 {/* Info Note */}
-                <div className="flex gap-2 p-3 rounded-xl border border-cyan-500/20 bg-cyan-500/5 text-[9.5px] text-[var(--text-muted)] leading-relaxed">
-                  <Info className="w-4 h-4 text-[var(--cyan)] shrink-0 mt-0.5" />
+                <div className="flex gap-2 p-3 rounded-xl border border-border bg-bg-surface-3 text-xs text-text-secondary leading-relaxed">
+                  <Info className="w-4 h-4 text-text-muted shrink-0 mt-0.5" />
                   <span>
-                    Consultation fees of <strong className="text-white">${selectedDoctor.fee}</strong> will be billed securely upon completion of this wellness session.
+                    Consultation fee of <strong>${selectedDoctor.fee}</strong> will be billed after completion of the session.
                   </span>
                 </div>
 
@@ -695,19 +557,19 @@ export default function UserAppointmentsPage() {
                   <button
                     type="button"
                     onClick={() => setShowBookingModal(false)}
-                    className="py-2 px-4 rounded-xl border border-[#1E3A5F] bg-transparent text-[var(--text-primary)] font-semibold text-xs transition-colors cursor-pointer">
+                    className="py-2 px-4 rounded-xl border border-border bg-transparent text-text-secondary font-semibold text-xs transition-colors cursor-pointer hover:bg-bg-surface-2">
                     CANCEL
                   </button>
                   <button
                     type="submit"
                     disabled={savingAppointment || !bookingDate}
-                    className="btn-primary py-2 px-5 text-xs font-bold flex items-center gap-1.5 disabled:opacity-50">
+                    className="btn-primary py-2 px-5 text-xs font-bold text-white rounded-lg transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
                     {savingAppointment ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Plus className="w-3.5 h-3.5 text-[var(--cyan)]" />
+                      <Plus className="w-3.5 h-3.5 text-white" />
                     )}
-                    <span>SECURE APPOINTMENT</span>
+                    <span>CONFIRM BOOKING</span>
                   </button>
                 </div>
 
@@ -718,58 +580,54 @@ export default function UserAppointmentsPage() {
         </div>
       )}
 
-      {/* 🚀 GLOWING PROTOTYPE MODAL: LIVE FEED SIMULATION (VIDEO SESSION) */}
+      {/* LIVE FEED SIMULATION (VIDEO SESSION) */}
       {activeConsultSession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#050B18]/95 backdrop-blur-md animate-fade-in">
-          <div className="relative w-full max-w-2xl glass-card p-6 border border-cyan-500/80 shadow-[0_0_60px_rgba(0,212,255,0.25)] rounded-3xl animate-scale-in space-y-6 flex flex-col justify-between overflow-hidden">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-bg-base/90 backdrop-blur-sm animate-fade-in">
+          <div className="relative w-full max-w-2xl bg-bg-surface p-6 border border-border shadow-xl rounded-3xl animate-scale-in space-y-6 flex flex-col justify-between overflow-hidden">
             
-            {/* Background scanning effect */}
-            <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 via-transparent to-transparent pointer-events-none" />
-            
-            <div className="flex justify-between items-center z-10 border-b border-[#1E3A5F]/60 pb-3">
+            <div className="flex justify-between items-center border-b border-border pb-3">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse" />
-                <span className="text-[10px] font-mono font-black text-red-500 uppercase tracking-widest">LIVE SESSION CONNECTED</span>
+                <span className="w-2.5 h-2.5 bg-rose-600 rounded-full animate-pulse" />
+                <span className="text-xs font-bold text-rose-600 uppercase tracking-widest">Live Video Consultation</span>
               </div>
               <button
                 onClick={() => setActiveConsultSession(null)}
-                className="text-[var(--text-muted)] hover:text-red-400 cursor-pointer transition-colors">
+                className="text-text-muted hover:text-white cursor-pointer transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             {/* Video stream panel mock */}
-            <div className="h-80 bg-[#050B18] border border-[#1E3A5F]/80 rounded-2xl relative overflow-hidden flex items-center justify-center group">
-              {/* Doctor Avatar view */}
+            <div className="h-80 bg-bg-surface-2 border border-border rounded-2xl relative overflow-hidden flex items-center justify-center">
               <div className="text-center space-y-3">
-                <div className="w-20 h-20 rounded-full bg-cyan-500/10 border-2 border-[var(--cyan)] text-[var(--cyan)] flex items-center justify-center font-bold text-2xl mx-auto shadow-[0_0_20px_rgba(0,212,255,0.3)] animate-pulse">
-                  {PREDEFINED_DOCTORS.find(d => d.id === activeConsultSession.doctor_id)?.avatar || 'MD'}
+                <div className="w-20 h-20 rounded-full bg-brand-cyan/10 border-2 border-brand-cyan/20 text-brand-cyan flex items-center justify-center font-bold text-2xl mx-auto animate-pulse">
+                  {doctors.find(d => d.id === activeConsultSession.doctor_id)?.avatar || 'DR'}
                 </div>
                 <div>
                   <h4 className="text-sm font-bold text-white tracking-wide">{activeConsultSession.doctor_name}</h4>
-                  <p className="text-[10px] text-[var(--cyan)] uppercase tracking-wider font-semibold">{activeConsultSession.specialty}</p>
+                  <p className="text-xs text-brand-cyan uppercase tracking-wider font-semibold">{activeConsultSession.specialty}</p>
                 </div>
-                <div className="px-4 py-1.5 rounded-full bg-cyan-500/5 border border-cyan-500/20 text-[9px] text-[var(--text-muted)] font-mono max-w-xs mx-auto">
-                  SYMPTOMS: {activeConsultSession.notes}
+                <div className="px-4 py-1.5 rounded-full bg-bg-surface border border-border text-xs text-text-secondary max-w-xs mx-auto">
+                  Notes: {activeConsultSession.notes}
                 </div>
               </div>
 
               {/* Patient thumbnail view overlay */}
-              <div className="absolute bottom-4 right-4 w-28 h-20 bg-[#0D1626]/90 border border-cyan-500/50 rounded-xl overflow-hidden flex flex-col justify-center items-center">
-                <Users className="w-5 h-5 text-[var(--cyan)] animate-pulse" />
-                <span className="text-[8px] font-mono text-[var(--text-muted)] uppercase mt-1">PATIENT (YOU)</span>
+              <div className="absolute bottom-4 right-4 w-28 h-20 bg-bg-surface-3 border border-border rounded-xl overflow-hidden flex flex-col justify-center items-center">
+                <Users className="w-5 h-5 text-text-secondary animate-pulse" />
+                <span className="text-[9px] text-text-muted uppercase mt-1">You</span>
               </div>
             </div>
 
             {/* Footer triggers */}
-            <div className="flex justify-between items-center z-10 border-t border-[#1E3A5F]/60 pt-4">
-              <span className="text-[9px] font-mono text-[var(--text-muted)] uppercase tracking-wider">
-                COMMUNICATIONS PROTOCOL: AES-256 SECURED
+            <div className="flex justify-between items-center border-t border-border pt-4">
+              <span className="text-xs text-text-secondary font-medium">
+                Encrypted Connection
               </span>
               <button
                 onClick={() => setActiveConsultSession(null)}
-                className="py-2 px-5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 rounded-xl text-xs font-bold tracking-wider cursor-pointer active:scale-95 transition-all">
-                DISCONNECT SESSION
+                className="py-2 px-5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold tracking-wider cursor-pointer active:scale-95 transition-all">
+                End Call
               </button>
             </div>
 

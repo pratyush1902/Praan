@@ -8,17 +8,21 @@ export function useAuth() {
   const router = useRouter()
 
   async function signIn(email: string, password: string) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) return { error: error.message }
 
-    // Fetch role, onboarding status and redirect
-    const { data: { user } } = await supabase.auth.getUser()
+    const user = data?.user
     if (user) {
-      const { data: profile } = await supabase
+      const { data: profile, error: profileErr } = await supabase
         .from('profiles')
         .select('role, onboarding_completed')
         .eq('id', user.id)
         .single()
+      
+      if (profileErr) {
+        console.warn('Profile fetch warning (expected for un-onboarded signups):', profileErr.message)
+      }
+
       const role = profile?.role ?? 'user'
       const onboardingCompleted = profile?.onboarding_completed ?? false
 
@@ -49,6 +53,7 @@ export function useAuth() {
       password,
       options: {
         data: { full_name: fullName },
+        emailRedirectTo: `${window.location.origin}/api/auth/callback`,
       },
     })
     if (error) return { error: error.message }
@@ -56,9 +61,30 @@ export function useAuth() {
   }
 
   async function signOut() {
-    await supabase.auth.signOut()
-    router.push('/login')
-    router.refresh()
+    try {
+      // Trigger Supabase sign out without letting it block the redirect if it hangs
+      supabase.auth.signOut().catch((err) => {
+        console.error('Supabase signOut error:', err)
+      })
+    } catch (err) {
+      console.error('Error in signOut wrapper:', err)
+    }
+    
+    // Clear all local storage and cookies manually to force log out
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.clear()
+        sessionStorage.clear()
+        document.cookie.split(";").forEach((c) => {
+          document.cookie = c
+            .replace(/^ +/, "")
+            .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/")
+        })
+      } catch (e) {
+        console.error('Error clearing storage/cookies:', e)
+      }
+      window.location.href = '/login'
+    }
   }
 
   async function resetPassword(email: string) {

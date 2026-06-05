@@ -21,6 +21,7 @@ export interface Profile {
   activity_level?: 'Sedentary' | 'Light' | 'Moderate' | 'Active' | 'Very Active' | null
   health_goals?: string[] | null
   onboarding_completed?: boolean
+  health_category?: 'child' | 'female' | 'lifestyle' | 'mental' | null
   created_at: string
   updated_at: string
 }

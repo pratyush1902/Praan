@@ -1,0 +1,152 @@
+﻿=== STEP 1: AUTHENTICATION (LOGIN) ===
+Γ£à Login successful! User ID: 25e80944-1372-4760-b307-3891ade70c90
+
+=== STEP 2: PROFILE RETRIEVAL ===
+Γ£à Profile retrieved successfully.
+   Name: Rishu
+   Onboarding Completed: false
+   Medical Conditions: []
+
+=== STEP 3: SIMULATING ONBOARDING SUBMISSIONS (UPSERT) ===
+Testing onboarding upsert for category: "child"...
+Γ£à Onboarding upsert for "child" succeeded! (Status 200)
+Testing onboarding upsert for category: "female"...
+Γ£à Onboarding upsert for "female" succeeded! (Status 200)
+Testing onboarding upsert for category: "lifestyle"...
+Γ£à Onboarding upsert for "lifestyle" succeeded! (Status 200)
+Testing onboarding upsert for category: "mental"...
+Γ£à Onboarding upsert for "mental" succeeded! (Status 200)
+
+=== STEP 4: TESTING AI HEALTH ADVISOR API ===
+Requesting AI advisory for category: "child"...
+Γ£à AI Advice generated successfully for "child":
+--- Advice content ---
+It seems there's been a mix-up. Based on the information provided, it appears the patient is an adult, but the medical condition category is listed as "child." I'll provide guidance assuming you're inquiring about advice for your child, given the category mentioned. If you're looking for advice on the adult's health, please let me know, and I'll be happy to adjust my response.
+
+Given the context, I'll provide a general advisory for a child, focusing on key areas of development and health. Please note, the details provided (age, weight, height, sleep, activity level) seem to describe an adult, so I'll focus on general pediatric advice.
+
+≡ƒæ╢ Child Growth & Milestones:
+- Ensure your child is meeting their developmental milestones, such as rolling, sitting, standing, and walking at appropriate ages.
+- Monitor their height and weight to ensure they're growing at a healthy rate.
+
+≡ƒìÄ Nutrition & Feeding Tips:
+- Offer a balanced diet that includes fruits, vegetables, whole grains, lean proteins, and healthy fats.
+- Encourage hydration by offering water throughout the day.
+- For infants, breast milk or formula is recommended, with the introduction of solids around 6 months.
+
+≡ƒ¢í∩╕Å Health & Vaccine Tips:
+- Follow the vaccination schedule recommended by your pediatrician or local health guidelines.
+- Practice good hygiene, such as washing hands frequently, to prevent the spread of illnesses.
+
+≡ƒÿ┤ Sleep & Daily Routine:
+- Establish a bedtime routine to help your child sleep better, including a consistent sleep schedule and a calming pre-bedtime activity.
+- Ensure the sleep environment is comfortable, dark, quiet, and at a comfortable temperature.
+
+For better sleep, which is one of the health goals mentioned, consider the following for your child:
+- Stick to a bedtime routine
+- Create a sleep-conducive environment
+- Limit screen time before bed
+
+Note: This advice is for wellness support. Please talk to your doctor before making major health changes.
+----------------------
+
+Requesting AI advisory for category: "female"...
+Γ£à AI Advice generated successfully for "female":
+--- Advice content ---
+Hello there, lovely ≡ƒî╕. I'm so glad you're taking care of yourself and tracking your cycle. Here's a personalized report just for you:
+
+≡ƒî╕ Cycle Phase & Wellness: 
+You're likely in the follicular phase, where your energy levels are increasing, and you might feel more confident and social. Your body is preparing for ovulation, and you may notice changes in your mood, appetite, and physical sensations.
+
+≡ƒÑù Cycle-Synced Nutrition: 
+Focus on nourishing foods that support your energy and hormone balance:
+* Leafy greens like spinach and kale for iron and calcium
+* Berries and citrus fruits for vitamin C and antioxidants
+* Whole grains like brown rice and quinoa for fiber and complex carbs
+* Herbal teas like peppermint and chamomile for relaxation and digestion
+
+≡ƒÆ¬ Movement & Workout Tips: 
+Match your energy level with moderate-intensity exercises:
+* Brisk walking or jogging for 30 minutes
+* Yoga or Pilates for flexibility and strength
+* Swimming or cycling for low-impact cardio
+* Dance-based workouts for fun and stress relief
+
+≡ƒºÿ Stress & Symptom Relief: 
+For common symptoms like cramps, bloating, or fatigue, try:
+* Gentle stretches and foam rolling for relaxation
+* Warm baths or showers for pain relief
+* Deep breathing exercises and meditation for stress reduction
+* Listening to calming music or nature sounds for mood boost
+
+Remember, lovely, it's all about tuning into your body and honoring its rhythms. By syncing your nutrition, movement, and self-care with your cycle, you'll feel more balanced, energized, and empowered.
+
+Note: This advice is for wellness support. Please talk to your doctor before making major health changes.
+----------------------
+
+Requesting AI advisory for category: "lifestyle"...
+Γ£à AI Advice generated successfully for "lifestyle":
+--- Advice content ---
+Hello there, friend ≡ƒî₧. I'm so glad you're taking steps towards a healthier, happier you. Let's work together to achieve your goals.
+
+≡ƒôè Your Daily Targets:
+* Calories: 1800-2000 per day (a balanced mix of nutrients to fuel your body)
+* Water: 8-10 glasses per day (stay hydrated and feel refreshed)
+* Protein: 50-60 grams per day (build strong muscles and support overall health)
+
+≡ƒÑù Nutrition & Meal Tips:
+* Eat a variety of colorful fruits and veggies (aim for 5 servings a day)
+* Include whole grains like brown rice, quinoa, and whole wheat bread
+* Choose lean protein sources like chicken, fish, and legumes
+* Healthy fats like nuts, seeds, and avocado are your friends too
+
+≡ƒÆº Water & Hydration Tips:
+* Start your day with a glass of water as soon as you wake up
+* Infuse your water with fruits or herbs for a refreshing twist
+* Make water your go-to drink throughout the day
+* Aim to drink at least 1 glass of water before each meal
+
+≡ƒÜ╢ Daily Movement & Vitals:
+* Aim for 30 minutes of moderate exercise per day (brisk walking, cycling, or swimming)
+* Take a 10-minute walk after each meal to aid digestion and relaxation
+* Get some morning sunlight to regulate your sleep-wake cycle
+* Practice gentle stretches before bed to unwind and prepare for a restful night's sleep
+
+Remember, small steps can lead to big changes. Start with one or two goals and build your way up. You got this, friend ≡ƒîê.
+
+Note: This advice is for wellness support. Please talk to your doctor before making major health changes.
+----------------------
+
+Requesting AI advisory for category: "mental"...
+Γ£à AI Advice generated successfully for "mental":
+--- Advice content ---
+Hello there, friend ≡ƒî╕. I'm so glad you're taking steps to prioritize your well-being. Let's work together to create a plan that nurtures your mind, body, and spirit.
+
+≡ƒºÿ Stress Relief & Mindfulness:
+To calm your mind and soothe your heart, try these simple breathing exercises:
+* Take slow, deep breaths in through your nose and out through your mouth
+* Focus on the sensation of the breath moving in and out of your body
+* When your mind wanders, gently bring your attention back to your breath
+
+You can also try box breathing: breathe in for 4 counts, hold for 4 counts, breathe out for 4 counts, and hold again for 4 counts.
+
+≡ƒÿ┤ Sleep & Evening Wind-down:
+To prepare for a restful night's sleep, try these gentle tips:
+* Dim the lights and create a cozy atmosphere in your bedroom
+* Avoid screens for at least an hour before bedtime
+* Take a warm bath or practice some gentle stretches to relax your body
+* Write down your thoughts and feelings in a journal to clear your mind
+
+≡ƒî▒ Daily Positive Habit:
+Today, try to practice gratitude by reflecting on three things you're thankful for. It could be something as simple as a good cup of coffee, a beautiful sunny day, or a supportive friend.
+
+Γ£¿ Affirmation for Today:
+Repeat this gentle phrase to yourself: "I am calm, I am strong, and I am capable of handling whatever comes my way."
+
+Remember, taking care of your mental health is a journey, and it's okay to take things one step at a time. Be kind to yourself, and don't hesitate to reach out for support when you need it.
+
+Note: This advice is for wellness support. Please talk to your doctor before making major health changes.
+----------------------
+
+=== RESTORING ORIGINAL PROFILE ===
+Γ£à Original profile successfully restored.

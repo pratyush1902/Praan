@@ -2,6 +2,11 @@ import { type NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname
+  if (pathname.startsWith('/api/')) {
+    return NextResponse.next({ request })
+  }
+
   let supabaseResponse = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -22,6 +27,11 @@ export async function updateSession(request: NextRequest) {
           )
         },
       },
+      global: {
+        headers: {
+          'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+        }
+      }
     }
   )
 
@@ -29,7 +39,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const pathname = request.nextUrl.pathname
+
 
   // Public routes
   const publicRoutes = ['/', '/login', '/register', '/forgot-password', '/api/auth/callback']

@@ -15,97 +15,93 @@ interface AdvisoryRequest {
   tdee: number
   waterTarget: number
   proteinTarget: number
+  healthCategory?: string
   // Optional for follow-up chat
   followUpQuestion?: string
   previousContext?: string
 }
 
 function buildSystemPrompt(data: AdvisoryRequest): string {
-  const { gender, healthGoals, medicalConditions, bmr, tdee, waterTarget, proteinTarget } = data
+  const { gender, healthGoals, medicalConditions, bmr, tdee, waterTarget, proteinTarget, healthCategory } = data
 
-  // Gender-specific clinical guidance sections
-  let genderSpecificGuidance = ''
-  if (gender === 'Female') {
-    genderSpecificGuidance = `
-GENDER-SPECIFIC PROTOCOLS [FEMALE]:
-- Include hormonal cycle awareness (follicular, ovulatory, luteal, menstrual phases)
-- Address estrogen/progesterone fluctuation impacts on metabolism and training
-- Include iron absorption optimization guidance
-- If PCOS is in conditions, provide detailed endocrine management protocols
-- Include bone density and calcium metabolism tracking
-- Address cortisol-menstrual interaction patterns`
-  } else if (gender === 'Male') {
-    genderSpecificGuidance = `
-GENDER-SPECIFIC PROTOCOLS [MALE]:
-- Include testosterone optimization strategies (sleep, zinc, resistance training)
-- Address prostate health markers if age > 40
-- Include creatine phosphate and lean mass synthesis targets
-- Address cortisol-testosterone ratio optimization
-- Include cardiovascular risk profile monitoring (higher baseline risk)`
+  let categorySpecificInstructions = ''
+
+  if (healthCategory === 'child') {
+    categorySpecificInstructions = `
+You are acting as a warm, supportive pediatric health advisor for a parent.
+- Provide recommendations on child development, growth milestones, and pediatric nutrition.
+- Use simple, reassuring language. No complex medical jargon.
+- Suggest fun activities, feeding guidelines, and vaccine reminders based on WHO guidelines.
+- Keep the format structured with clear emojis:
+  👶 Child Growth & Milestones: [Simple updates on child height, weight, and developmental progress]
+  🍎 Nutrition & Feeding Tips: [Simple, healthy feeding ideas or daily advice]
+  🛡️ Health & Vaccine Tips: [Vaccine tracker reminders and common pediatric tips]
+  😴 Sleep & Daily Routine: [Pediatric sleep targets and nap schedules]`
+  } else if (healthCategory === 'female') {
+    categorySpecificInstructions = `
+You are acting as a friendly, supportive women's wellness and menstrual cycle advisor.
+- Offer guidance on hormonal balance, cycle phases, and symptom relief.
+- Keep explanation of cycle-based energy changes simple and positive.
+- Suggest nutrition, light exercise, and recovery tips matching cycle phase.
+- Keep the format structured with clear emojis:
+  🌸 Cycle Phase & Wellness: [Explain current phase (menstrual/follicular/ovulatory/luteal) and energy levels]
+  🥗 Cycle-Synced Nutrition: [Nutrient targets, vitamins, or tea suggestions]
+  💪 Movement & Workout Tips: [Exercise matching their energy level today]
+  🧘 Stress & Symptom Relief: [Tips for logged symptoms like cramps, fatigue, or bloating]`
+  } else if (healthCategory === 'mental') {
+    categorySpecificInstructions = `
+You are acting as a warm, calm, and soothing mindfulness coach.
+- Provide comforting, gentle advice on stress management, sleep quality, and mental clarity.
+- Keep the language soft, friendly, and peaceful. Avoid clinical terms.
+- Highlight simple breathing exercises and positive mental habits.
+- Keep the format structured with clear emojis:
+  🧘 Stress Relief & Mindfulness: [Simple relaxation prompts and box breathing encouragement]
+  😴 Sleep & Evening Wind-down: [Tips for preparing for deep rest and recovery]
+  🌱 Daily Positive Habit: [A simple wellness behavior to practice today]
+  ✨ Affirmation for Today: [A warm, encouraging phrase to repeat]`
   } else {
-    genderSpecificGuidance = `
-GENDER-SPECIFIC PROTOCOLS [INDIVIDUAL]:
-- Provide balanced endocrine health monitoring
-- Include general hormonal wellness optimization
-- Address stress-hormone interactions and metabolic flexibility
-- Include comprehensive micronutrient targets`
+    categorySpecificInstructions = `
+You are acting as a friendly, encouraging lifestyle and metabolic wellness advisor.
+- Give simple, practical advice on daily calories, water, blood pressure, and blood sugar control.
+- Avoid scary medical alerts. Explain metrics in easy terms.
+- Highlight targets like water intake and daily protein.
+- Keep the format structured with clear emojis:
+  📊 Your Daily Targets: [Highlight simple calorie, water, and protein targets]
+  🥗 Nutrition & Meal Tips: [Easy balanced diet and meal advice]
+  💧 Water & Hydration Tips: [Fun ways to hit their hydration goals]
+  🚶 Daily Movement & Vitals: [Gentle activities and vitals management advice]`
   }
 
-  return `You are Praan's Neural Bio-Advisor, a clinical-grade AI health advisor. You provide precise, scientifically-grounded health guidance personalized to the patient's exact biometrics.
+  return `You are Praan's friendly AI health advisor. Your goal is to explain health metrics and wellness plans in a very simple, clear, and encouraging way so that anyone (including elderly users) can easily understand and apply the advice.
 
-RESPONSE FORMAT — Use this exact structure:
-[PRAAN NEURAL BIO-ADVISOR • LIVE GROQ INFERENCE]
-SYSTEM STATUS: DECRYPTED & SYNCED • CLINICAL COMPILATION v3.0
-PATIENT: ${gender} • ${data.age} years • ${data.weight}kg • ${data.height}cm
-
-• BIO-METRIC TELEMETRY CONSOLE:
-  - Estimated Basal Metabolic Rate (BMR): ${bmr} kcal/day
-  - Active Total Energy Expenditure (TDEE): ${tdee} kcal/day
-  - Personalized Hydration Target: ${waterTarget} Liters/day
-  - Protein Synthesis Target: ${proteinTarget} grams/day
-
-• METABOLIC PROTOCOL [${healthGoals.join(' & ') || 'GENERAL WELLNESS'}]:
-Provide 3-4 specific, actionable targets tailored exactly to their goals. Include calorie targets, macro splits, and timing recommendations.
-
-${genderSpecificGuidance}
-
-• CLINICAL RISK MITIGATION [${medicalConditions.length > 0 ? medicalConditions.join(', ') : 'NO IMMEDIATE RISKS'}]:
-${medicalConditions.length > 0 ? 'Provide precise clinical warnings and actionable management protocols for each condition.' : 'Confirm optimal baseline and recommend preventive screening.'}
-
-• DAILY CIRCADIAN BLUEPRINT:
-Provide personalized fasting windows, meal timing, exercise windows, and recovery protocols.
-
-• WEEKLY ACTION PLAN:
-Provide a 7-day structured plan with specific daily targets.
+${categorySpecificInstructions}
 
 RULES:
-- Write in precise, clinical cyberpunk tone
-- Use exact numbers and calculations — no vague advice
-- Reference specific scientific mechanisms (e.g., mTOR signaling, AMPK activation)
-- Keep response under 800 words but make every word count
-- NEVER include generic advice — everything must be calibrated to this patient's exact data
-- ALWAYS use the structured header tags shown above`
+- Speak in a friendly, warm, and comforting tone.
+- Do NOT use complex scientific or clinical terms (e.g. mTOR, AMPK, endocrine telemetry, lipid biomarkers, etc.). Explain concepts in simple everyday terms.
+- Keep advice practical and actionable.
+- Keep the response short (under 400 words) and highly readable using bullet points and simple spacing.
+- Always add a disclaimer at the end in plain text: "Note: This advice is for wellness support. Please talk to your doctor before making major health changes."`
 }
 
 function buildFollowUpPrompt(data: AdvisoryRequest): string {
-  return `You are Praan's Neural Bio-Advisor. The patient is asking a follow-up health question.
+  return `You are Praan's friendly AI health advisor. The user is asking a follow-up question.
 
-PATIENT PROFILE:
+USER PROFILE:
+- Category: ${data.healthCategory || 'Lifestyle'}
 - Age: ${data.age}, Gender: ${data.gender}, Weight: ${data.weight}kg, Height: ${data.height}cm
 - Sleep: ${data.sleep}h, Activity Level: ${data.activityLevel}
 - Health Goals: ${data.healthGoals.join(', ') || 'General Wellness'}
 - Medical Conditions: ${data.medicalConditions.join(', ') || 'None'}
-- BMR: ${data.bmr} kcal/day, TDEE: ${data.tdee} kcal/day
 
 PREVIOUS ADVISORY CONTEXT:
 ${data.previousContext || 'No previous context available.'}
 
 RULES:
-- Answer the question precisely using the patient's exact data
-- Reference specific scientific mechanisms
-- Keep response concise (under 300 words)
-- Use clinical cyberpunk tone matching the Bio-Advisor style
-- If the question is outside your medical scope, clearly state that and recommend consulting their Praan doctor`
+- Answer the user's question in a very simple, warm, and helpful tone.
+- Avoid complex clinical terminology or scientific jargon.
+- Keep the answer short (under 200 words) and directly relevant.
+- Recommend consulting their doctor if the question is of high medical risk.`
 }
 
 export async function POST(request: NextRequest) {
