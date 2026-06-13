@@ -7,9 +7,9 @@ import { UserRole } from '@/lib/types'
 
 const pageTitles: Record<string, string> = {
   '/user/dashboard': 'Dashboard',
-  '/user/appointments': 'My Appointments',
-  '/user/records': 'Medical Records',
-  '/user/metrics': 'Health Metrics',
+  '/user/lifestyle': 'My Trackers',
+  '/user/ai-coach': 'AI Health Coach',
+  '/user/records': 'Vault & Visits',
   '/user/profile': 'My Profile',
   '/doctor/dashboard': 'Dashboard',
   '/doctor/patients': 'My Patients',

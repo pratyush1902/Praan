@@ -18,6 +18,7 @@ import {
   Users,
   UserCheck,
   HeartPulse,
+  Brain,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useAuth } from '@/hooks/useAuth'
@@ -28,12 +29,9 @@ import { UserRole } from '@/lib/types'
 const navConfig: Record<UserRole, { label: string; href: string; icon: React.ElementType }[]> = {
   user: [
     { label: 'Dashboard', href: '/user/dashboard', icon: LayoutDashboard },
-    { label: 'Appointments', href: '/user/appointments', icon: Calendar },
-    { label: 'Medical Records', href: '/user/records', icon: ClipboardList },
-    { label: 'Health Metrics', href: '/user/metrics', icon: Activity },
-    { label: 'Women\'s Health', href: '/user/cycle', icon: Heart },
-    { label: 'Child Health', href: '/user/child', icon: Users },
-    { label: 'Lifestyle Monitor', href: '/user/lifestyle', icon: HeartPulse },
+    { label: 'My Trackers', href: '/user/lifestyle', icon: HeartPulse },
+    { label: 'AI Coach', href: '/user/ai-coach', icon: Brain },
+    { label: 'Vault & Visits', href: '/user/records', icon: ClipboardList },
     { label: 'Profile', href: '/user/profile', icon: Settings },
   ],
   doctor: [
@@ -67,27 +65,8 @@ export default function Sidebar() {
   const role = (profile?.role ?? 'user') as UserRole
   const rc = roleConfig[role]
 
-  // Filter links dynamically based on role, gender, and category
+  // User navigation links
   let navItems = navConfig[role]
-  if (role === 'user' && profile) {
-    const cat = profile.health_category || profile.medical_conditions?.find(c => c.startsWith('Category:'))?.split(': ')[1] || 'lifestyle'
-    
-    navItems = navItems.filter((item) => {
-      if (cat === 'child') {
-        return ['Dashboard', 'Appointments', 'Medical Records', 'Child Health', 'Profile'].includes(item.label)
-      }
-      if (cat === 'female') {
-        return ['Dashboard', 'Appointments', 'Medical Records', 'Women\'s Health', 'Profile'].includes(item.label)
-      }
-      if (cat === 'lifestyle') {
-        return ['Dashboard', 'Appointments', 'Medical Records', 'Health Metrics', 'Lifestyle Monitor', 'Profile'].includes(item.label)
-      }
-      if (cat === 'mental') {
-        return ['Dashboard', 'Appointments', 'Medical Records', 'Profile'].includes(item.label)
-      }
-      return true
-    })
-  }
 
   return (
     <aside

@@ -9,42 +9,49 @@
 @layer base {
   :root {
     /* Core backgrounds */
-    --bg-base: #050B18;
-    --bg-surface: #0D1626;
-    --bg-surface-2: #111E35;
-    --bg-surface-3: #162844;
+    --bg-base: #e5edf4;
+    --bg-surface: rgba(255, 255, 255, 0.45);
+    --bg-surface-2: rgba(255, 255, 255, 0.65);
+    --bg-surface-3: rgba(255, 255, 255, 0.85);
 
     /* Brand colors */
-    --cyan: #00D4FF;
-    --cyan-dim: #00A8CC;
-    --cyan-glow: rgba(0, 212, 255, 0.15);
-    --cyan-glow-md: rgba(0, 212, 255, 0.25);
-    --purple: #6C63FF;
-    --purple-dim: #5549E8;
-    --purple-glow: rgba(108, 99, 255, 0.15);
+    --cyan: #0284c7;
+    --cyan-dim: #0369a1;
+    --cyan-glow: rgba(2, 132, 199, 0.08);
+    --cyan-glow-md: rgba(2, 132, 199, 0.15);
+    
+    --brand-green: #76b900;
+    --brand-green-glow: rgba(118, 185, 0, 0.12);
+
+    --purple: #7c3aed;
+    --purple-dim: #6d28d9;
+    --purple-glow: rgba(124, 58, 237, 0.08);
+    
+    --rose: #e11d48;
+    --rose-glow: rgba(225, 29, 72, 0.08);
 
     /* Semantic colors */
-    --success: #00E5A0;
-    --success-glow: rgba(0, 229, 160, 0.15);
-    --warning: #FFB347;
-    --warning-glow: rgba(255, 179, 71, 0.15);
-    --danger: #FF4D6D;
-    --danger-glow: rgba(255, 77, 109, 0.15);
+    --success: #16a34a;
+    --success-glow: rgba(22, 163, 74, 0.08);
+    --warning: #ea580c;
+    --warning-glow: rgba(234, 88, 12, 0.08);
+    --danger: #dc2626;
+    --danger-glow: rgba(220, 38, 38, 0.08);
 
     /* Text */
-    --text-primary: #E8F4FF;
-    --text-secondary: #A8C4E0;
-    --text-muted: #5F7999;
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
 
     /* Borders */
-    --border: #1E3A5F;
-    --border-bright: #2A4F7A;
-    --border-glow: rgba(0, 212, 255, 0.3);
+    --border: rgba(255, 255, 255, 0.5);
+    --border-bright: rgba(255, 255, 255, 0.8);
+    --border-glow: rgba(118, 185, 0, 0.25);
 
     /* Gradients */
-    --grad-primary: linear-gradient(135deg, #00D4FF 0%, #6C63FF 100%);
-    --grad-surface: linear-gradient(180deg, #0D1626 0%, #050B18 100%);
-    --grad-card: linear-gradient(135deg, rgba(13,22,38,0.9) 0%, rgba(5,11,24,0.9) 100%);
+    --grad-primary: linear-gradient(135deg, #76b900 0%, #16a34a 100%);
+    --grad-surface: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.2) 100%);
+    --grad-card: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.3) 100%);
   }
 }
 

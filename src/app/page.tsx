@@ -11,6 +11,7 @@ import {
   Users,
   Zap,
 } from 'lucide-react'
+import Logo from '@/components/dashboard/Logo'
 
 export default function HomePage() {
   return (
@@ -22,15 +23,9 @@ export default function HomePage() {
 
       {/* Navigation */}
       <nav className="relative z-10 flex items-center justify-between px-6 py-5 max-w-7xl mx-auto">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-            style={{ background: 'var(--grad-primary)' }}>
-            <Activity className="w-5 h-5 text-[#050B18]" />
-          </div>
-          <span className="font-bold text-xl tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Praan
-          </span>
-        </div>
+        <Link href="/">
+          <Logo width="auto" />
+        </Link>
         <div className="hidden md:flex items-center gap-8">
           <a href="#features" className="text-sm font-medium transition-colors hover:text-[#00D4FF]"
             style={{ color: 'var(--text-muted)' }}>Features</a>
@@ -115,7 +110,7 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((f, i) => (
-            <div key={f.title} className={`glass-card p-6 animate-fade-in-up delay-${(i % 3 + 1) * 100}`}>
+            <div key={f.title} className={`border border-white/60 bg-white/45 backdrop-blur shadow-sm rounded-2xl p-6 animate-fade-in-up delay-${(i % 3 + 1) * 100}`}>
               <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
                 style={{ background: f.bg }}>
                 <f.icon className="w-6 h-6" style={{ color: f.color }} />
@@ -140,7 +135,7 @@ export default function HomePage() {
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {roles.map((r) => (
-            <div key={r.title} className="glass-card p-8 text-center group">
+            <div key={r.title} className="border border-white/60 bg-white/45 backdrop-blur shadow-sm rounded-2xl p-8 text-center group">
               <div className="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center mb-6 transition-all duration-300 group-hover:scale-110"
                 style={{ background: r.bg }}>
                 <r.icon className="w-8 h-8" style={{ color: r.color }} />
@@ -162,7 +157,7 @@ export default function HomePage() {
 
       {/* CTA */}
       <section id="security" className="relative z-10 px-6 py-24 max-w-4xl mx-auto text-center">
-        <div className="glass-card p-12">
+        <div className="border border-white/60 bg-white/45 backdrop-blur shadow-sm rounded-3xl p-12">
           <Shield className="w-12 h-12 mx-auto mb-6" style={{ color: 'var(--cyan)' }} />
           <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: 'var(--text-primary)' }}>
             Your health data is <span className="gradient-text">always protected</span>
@@ -181,12 +176,8 @@ export default function HomePage() {
       {/* Footer */}
       <footer className="relative z-10 border-t px-6 py-8 text-center space-y-4"
         style={{ borderColor: 'var(--border)' }}>
-        <div className="flex items-center justify-center gap-2">
-          <div className="w-7 h-7 rounded-lg flex items-center justify-center"
-            style={{ background: 'var(--grad-primary)' }}>
-            <Activity className="w-4 h-4 text-[#050B18]" />
-          </div>
-          <span className="font-bold" style={{ color: 'var(--text-primary)' }}>Praan</span>
+        <div className="flex justify-center">
+          <Logo className="justify-center" width="auto" />
         </div>
         
         {/* Navigation links inside Footer */}

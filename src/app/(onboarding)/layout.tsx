@@ -1,33 +1,30 @@
 'use client'
 
-import { Activity, LogOut } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { useAuth } from '@/hooks/useAuth'
+import Logo from '@/components/dashboard/Logo'
 
 export default function OnboardingLayout({ children }: { children: React.ReactNode }) {
   const { signOut } = useAuth()
 
   return (
-    <div className="min-h-screen grid-bg relative flex flex-col">
-      {/* Glow orbs */}
-      <div className="glow-orb glow-orb-cyan w-[500px] h-[500px] -top-32 -left-32 opacity-40 pointer-events-none" />
-      <div className="glow-orb glow-orb-purple w-[400px] h-[400px] -bottom-20 -right-20 opacity-30 pointer-events-none" />
-
+    <div 
+      className="min-h-screen relative flex flex-col"
+      style={{
+        background: 'radial-gradient(circle at top right, #eef2f7 0%, #cbd5e1 100%)',
+        fontFamily: 'system-ui, sans-serif'
+      }}
+    >
       {/* Elegant Header */}
-      <header className="relative z-10 border-b border-[#1E3A5F]/40 backdrop-blur-md bg-[#050B18]/50 py-4 px-6 md:px-12 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center transition-transform group-hover:scale-105"
-            style={{ background: 'var(--grad-primary)' }}>
-            <Activity className="w-4.5 h-4.5 text-[#050B18]" />
-          </div>
-          <span className="font-bold text-xl tracking-tight text-[var(--text-primary)]">
-            Praan
-          </span>
+      <header className="relative z-10 border-b border-white/60 backdrop-blur-md bg-white/45 py-4 px-6 md:px-12 flex items-center justify-between">
+        <Link href="/">
+          <Logo width="auto" />
         </Link>
 
         <button
           onClick={() => signOut()}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#1E3A5F]/50 bg-[#0D1626]/40 hover:bg-red-500/10 hover:border-red-500/30 text-[var(--text-muted)] hover:text-red-400 text-xs font-semibold tracking-wide transition-all duration-300 cursor-pointer active:scale-95">
+          className="flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 bg-white/50 hover:bg-rose-50 hover:border-rose-300 text-slate-500 hover:text-rose-600 text-xs font-bold transition-all duration-300 cursor-pointer active:scale-95">
           <LogOut className="w-3.5 h-3.5" />
           <span>Exit Session</span>
         </button>
