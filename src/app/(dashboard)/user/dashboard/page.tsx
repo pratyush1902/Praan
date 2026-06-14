@@ -122,13 +122,59 @@ export default function UserDashboard() {
         if (profile.sleep_hours) setSleep(Number(profile.sleep_hours))
       }
 
-      // Latest lifestyle log
-      const { data: lfLogs } = await supabase
+      // Base query promises
+      const lifestylePromise = supabase
         .from('lifestyle_logs')
         .select('*')
         .eq('user_id', user.id)
         .order('recorded_at', { ascending: false })
         .limit(1)
+
+      const metricsPromise = supabase
+        .from('health_metrics')
+        .select('*')
+        .eq('patient_id', user.id)
+        .order('recorded_at', { ascending: false })
+        .limit(20)
+
+      let childPromise: any = null
+      let femaleCyclePromise: any = null
+      let femaleSymptomPromise: any = null
+
+      if (cat === 'child') {
+        childPromise = supabase
+          .from('child_profiles')
+          .select('*')
+          .eq('parent_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(1)
+      } else if (cat === 'female') {
+        femaleCyclePromise = supabase
+          .from('menstrual_cycles')
+          .select('*')
+          .eq('patient_id', user.id)
+          .order('start_date', { ascending: false })
+          .limit(1)
+
+        femaleSymptomPromise = supabase
+          .from('menstrual_symptoms')
+          .select('*')
+          .eq('patient_id', user.id)
+          .order('recorded_at', { ascending: false })
+          .limit(3)
+      }
+
+      // Execute all top-level requests in parallel
+      const [lfLogsRes, metricsRes, childRes, cycleRes, symptomRes] = await Promise.all([
+        lifestylePromise,
+        metricsPromise,
+        childPromise || Promise.resolve({ data: null }),
+        femaleCyclePromise || Promise.resolve({ data: null }),
+        femaleSymptomPromise || Promise.resolve({ data: null })
+      ])
+
+      const lfLogs = lfLogsRes.data
+      const metrics = metricsRes.data
 
       if (lfLogs && lfLogs.length > 0) {
         const latest = lfLogs[0]
@@ -138,42 +184,40 @@ export default function UserDashboard() {
         if (latest.weight) setWeight(Number(latest.weight))
       }
 
-      // Child data
-      if (cat === 'child') {
-        const { data: cData } = await supabase
-          .from('child_profiles')
+      // Process health metrics
+      if (metrics && metrics.length > 0) {
+        const latestMindful = metrics.find(m => m.metric_type === 'mindfulness_minutes')
+        const latestStress = metrics.find(m => m.metric_type === 'stress_rating')
+        const latestCalories = metrics.find(m => m.metric_type === 'active_calories')
+        const latestWater = metrics.find(m => m.metric_type === 'water_intake')
+
+        if (latestMindful) setMindfulnessMins(Number(latestMindful.value))
+        if (latestStress) setStressRating(Number(latestStress.value))
+        if (latestCalories) setCaloriesBurned(Number(latestCalories.value))
+        if (latestWater) setWater(Number(latestWater.value))
+      }
+
+      // Process Child data and perform second level fetch if needed
+      if (cat === 'child' && childRes.data && childRes.data.length > 0) {
+        const child = childRes.data[0]
+        setChildProfile(child)
+
+        const { data: cgData } = await supabase
+          .from('child_growth_logs')
           .select('*')
-          .eq('parent_id', user.id)
-          .order('created_at', { ascending: false })
+          .eq('child_id', child.id)
+          .order('recorded_at', { ascending: false })
           .limit(1)
 
-        if (cData && cData.length > 0) {
-          const child = cData[0]
-          setChildProfile(child)
-
-          const { data: cgData } = await supabase
-            .from('child_growth_logs')
-            .select('*')
-            .eq('child_id', child.id)
-            .order('recorded_at', { ascending: false })
-            .limit(1)
-
-          if (cgData && cgData.length > 0) {
-            setChildHeight(Number(cgData[0].height || 95))
-            setChildWeight(Number(cgData[0].weight || 14))
-          }
+        if (cgData && cgData.length > 0) {
+          setChildHeight(Number(cgData[0].height || 95))
+          setChildWeight(Number(cgData[0].weight || 14))
         }
       }
 
-      // Female cycle data
+      // Process Female cycle data
       if (cat === 'female') {
-        const { data: cycleData } = await supabase
-          .from('menstrual_cycles')
-          .select('*')
-          .eq('patient_id', user.id)
-          .order('start_date', { ascending: false })
-          .limit(1)
-
+        const cycleData = cycleRes.data
         if (cycleData && cycleData.length > 0) {
           const latest = cycleData[0]
           const start = new Date(latest.start_date)
@@ -188,42 +232,16 @@ export default function UserDashboard() {
           else setActivePhase('luteal')
         }
 
-        const { data: symptomData } = await supabase
-          .from('menstrual_symptoms')
-          .select('*')
-          .eq('patient_id', user.id)
-          .order('recorded_at', { ascending: false })
-          .limit(3)
-
+        const symptomData = symptomRes.data
         if (symptomData) {
           const activeSyms: string[] = []
-          symptomData.forEach(item => {
+          symptomData.forEach((item: any) => {
             if (item.pain > 2 && !activeSyms.includes('Cramps')) activeSyms.push('Cramps')
             if (item.fatigue === 'High' && !activeSyms.includes('Fatigue')) activeSyms.push('Fatigue')
             if (item.headache === 'Severe' && !activeSyms.includes('Headaches')) activeSyms.push('Headaches')
           })
           setLoggedSymptoms(activeSyms)
         }
-      }
-
-      // Health metrics
-      const { data: metrics } = await supabase
-        .from('health_metrics')
-        .select('*')
-        .eq('patient_id', user.id)
-        .order('recorded_at', { ascending: false })
-        .limit(20)
-
-      if (metrics && metrics.length > 0) {
-        const latestMindful = metrics.find(m => m.metric_type === 'mindfulness_minutes')
-        const latestStress = metrics.find(m => m.metric_type === 'stress_rating')
-        const latestCalories = metrics.find(m => m.metric_type === 'active_calories')
-        const latestWater = metrics.find(m => m.metric_type === 'water_intake')
-
-        if (latestMindful) setMindfulnessMins(Number(latestMindful.value))
-        if (latestStress) setStressRating(Number(latestStress.value))
-        if (latestCalories) setCaloriesBurned(Number(latestCalories.value))
-        if (latestWater) setWater(Number(latestWater.value))
       }
 
     } catch (err) {
@@ -336,7 +354,7 @@ export default function UserDashboard() {
   const scoreValue = cat === 'mental' ? 90 - stressRating * 4 : 84
   const scoreMessage = scoreValue > 80 ? 'Your wellness is improving.' : 'Focus on sleep and hydration today.'
 
-  if (userLoading || loadingData) {
+  if (userLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh]">
         <Loader2 className="w-10 h-10 animate-spin text-[var(--brand-green)] mb-4" />
@@ -370,14 +388,24 @@ export default function UserDashboard() {
       >
         <div className="flex items-center gap-6">
           <div className="relative w-24 h-24 rounded-full flex items-center justify-center border-4 border-[var(--brand-green)]/20 shadow-[0_8px_24px_-6px_rgba(118,185,0,0.2)]" style={{ background: 'white' }}>
-            <div className="text-center">
-              <span className="text-2xl font-black text-slate-900">{scoreValue}</span>
-              <span className="text-[10px] text-slate-500 block font-black">/ 100</span>
+            <div className="text-center w-full px-2">
+              {loadingData ? (
+                <div className="h-6 w-12 skeleton mx-auto" />
+              ) : (
+                <>
+                  <span className="text-2xl font-black text-slate-900">{scoreValue}</span>
+                  <span className="text-[10px] text-slate-500 block font-black">/ 100</span>
+                </>
+              )}
             </div>
           </div>
           <div>
             <h3 className="text-lg font-extrabold text-slate-900">Health Score</h3>
-            <p className="text-sm text-slate-500 mt-1">{scoreMessage}</p>
+            {loadingData ? (
+              <div className="h-4 w-48 skeleton mt-2" />
+            ) : (
+              <p className="text-sm text-slate-500 mt-1">{scoreMessage}</p>
+            )}
             <div className="flex items-center gap-1.5 mt-2.5">
               <span className="text-xs font-semibold text-emerald-600 flex items-center gap-0.5">
                 <TrendingUp className="w-3.5 h-3.5" />
@@ -498,29 +526,45 @@ export default function UserDashboard() {
                 <div className="space-y-4">
                   <div className="flex justify-between items-end">
                     <div>
-                      <span className="text-3xl font-black text-slate-900">{daysUntilPeriod}</span>
+                      {loadingData ? (
+                        <div className="h-9 w-16 skeleton" />
+                      ) : (
+                        <span className="text-3xl font-black text-slate-900">{daysUntilPeriod}</span>
+                      )}
                       <span className="text-xs text-slate-500 ml-1.5 font-bold">days until period</span>
                     </div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
-                      {activePhase} phase
-                    </span>
+                    {loadingData ? (
+                      <div className="h-6 w-24 skeleton" />
+                    ) : (
+                      <span className="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full border border-rose-200">
+                        {activePhase} phase
+                      </span>
+                    )}
                   </div>
                   <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
                     <div 
                       className="h-full bg-[var(--rose)] rounded-full transition-all duration-500"
-                      style={{ width: `${Math.round(((28 - daysUntilPeriod) / 28) * 100)}%` }}
+                      style={{ width: `${Math.round(((28 - (loadingData ? 12 : daysUntilPeriod)) / 28) * 100)}%` }}
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4 pt-2">
                     <div className="p-3.5 rounded-xl border border-white/40 bg-white/30">
                       <span className="text-[9px] text-slate-500 font-black block uppercase">Fertility Window</span>
-                      <span className="text-xs font-bold text-slate-900 mt-0.5 block">
-                        {activePhase === 'ovulatory' ? 'Peak fertility' : 'Low chance'}
-                      </span>
+                      {loadingData ? (
+                        <div className="h-4 w-20 skeleton mt-1" />
+                      ) : (
+                        <span className="text-xs font-bold text-slate-900 mt-0.5 block">
+                          {activePhase === 'ovulatory' ? 'Peak fertility' : 'Low chance'}
+                        </span>
+                      )}
                     </div>
                     <div className="p-3.5 rounded-xl border border-white/40 bg-white/30">
                       <span className="text-[9px] text-slate-500 font-black block uppercase">Cycle Health Score</span>
-                      <span className="text-xs font-bold text-emerald-600 mt-0.5 block">94% Regular</span>
+                      {loadingData ? (
+                        <div className="h-4 w-20 skeleton mt-1" />
+                      ) : (
+                        <span className="text-xs font-bold text-emerald-600 mt-0.5 block">94% Regular</span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -557,13 +601,18 @@ export default function UserDashboard() {
                     <div 
                       key={sym} 
                       className={`p-4 rounded-2xl border transition-all ${
+                        loadingData ? 'border-white/50 bg-white/20' :
                         hasS 
                           ? 'border-[var(--rose)] bg-rose-50 text-rose-600' 
                           : 'border-white/50 bg-white/20 text-slate-500'
                       }`}
                     >
                       <span className="text-xs font-bold block">{sym}</span>
-                      <span className="text-[10px] block mt-1">{hasS ? 'Logged' : 'None reported'}</span>
+                      {loadingData ? (
+                        <div className="h-3 w-16 skeleton mx-auto mt-1" />
+                      ) : (
+                        <span className="text-[10px] block mt-1">{hasS ? 'Logged' : 'None reported'}</span>
+                      )}
                     </div>
                   )
                 })}
@@ -582,21 +631,37 @@ export default function UserDashboard() {
                 <h4 className="text-xs font-black text-sky-700 uppercase tracking-wider mb-4">Child Snapshot</h4>
                 <div className="space-y-4">
                   <div>
-                    <h5 className="text-lg font-black text-slate-900">{childProfile?.name || 'Oliver'}</h5>
+                    {loadingData ? (
+                      <div className="h-7 w-32 skeleton" />
+                    ) : (
+                      <h5 className="text-lg font-black text-slate-900">{childProfile?.name || 'Oliver'}</h5>
+                    )}
                     <p className="text-xs text-slate-500 mt-0.5">Age: 12 months</p>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div className="p-3.5 rounded-xl border border-white/40 bg-white/30 text-center">
                       <span className="text-[9px] text-slate-500 font-black block uppercase">Height</span>
-                      <span className="text-xs font-bold text-slate-900 mt-1 block">{childHeight || 95} cm</span>
+                      {loadingData ? (
+                        <div className="h-4 w-12 skeleton mx-auto mt-1" />
+                      ) : (
+                        <span className="text-xs font-bold text-slate-900 mt-1 block">{childHeight || 95} cm</span>
+                      )}
                     </div>
                     <div className="p-3.5 rounded-xl border border-white/40 bg-white/30 text-center">
                       <span className="text-[9px] text-slate-500 font-black block uppercase">Weight</span>
-                      <span className="text-xs font-bold text-slate-900 mt-1 block">{childWeight || 14} kg</span>
+                      {loadingData ? (
+                        <div className="h-4 w-12 skeleton mx-auto mt-1" />
+                      ) : (
+                        <span className="text-xs font-bold text-slate-900 mt-1 block">{childWeight || 14} kg</span>
+                      )}
                     </div>
                     <div className="p-3.5 rounded-xl border border-white/40 bg-white/30 text-center">
                       <span className="text-[9px] text-slate-500 font-black block uppercase">Growth Status</span>
-                      <span className="text-xs font-bold text-emerald-600 mt-1 block">Optimal</span>
+                      {loadingData ? (
+                        <div className="h-4 w-16 skeleton mx-auto mt-1" />
+                      ) : (
+                        <span className="text-xs font-bold text-emerald-600 mt-1 block">Optimal</span>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -678,15 +743,27 @@ export default function UserDashboard() {
                 <div className="grid grid-cols-3 gap-3">
                   <div className="p-3.5 rounded-xl border border-white/40 bg-white/30 text-center">
                     <span className="text-[10px] text-slate-500 font-black block uppercase">Mood Score</span>
-                    <span className="text-sm font-bold text-slate-900 mt-1 block">8.5 / 10</span>
+                    {loadingData ? (
+                      <div className="h-4 w-12 skeleton mx-auto mt-1" />
+                    ) : (
+                      <span className="text-sm font-bold text-slate-900 mt-1 block">8.5 / 10</span>
+                    )}
                   </div>
                   <div className="p-3.5 rounded-xl border border-white/40 bg-white/30 text-center">
                     <span className="text-[10px] text-slate-500 font-black block uppercase">Stress Index</span>
-                    <span className="text-sm font-bold text-purple-600 mt-1 block">{stressRating} / 10</span>
+                    {loadingData ? (
+                      <div className="h-4 w-12 skeleton mx-auto mt-1" />
+                    ) : (
+                      <span className="text-sm font-bold text-purple-600 mt-1 block">{stressRating} / 10</span>
+                    )}
                   </div>
                   <div className="p-3.5 rounded-xl border border-white/40 bg-white/30 text-center">
                     <span className="text-[10px] text-slate-500 font-black block uppercase">Sleep Impact</span>
-                    <span className="text-sm font-bold text-emerald-600 mt-1 block">Low</span>
+                    {loadingData ? (
+                      <div className="h-4 w-12 skeleton mx-auto mt-1" />
+                    ) : (
+                      <span className="text-sm font-bold text-emerald-600 mt-1 block">Low</span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -787,7 +864,11 @@ export default function UserDashboard() {
                         <Icon className="w-4 h-4" style={{ color: metric.color }} />
                       </div>
                       <div>
-                        <span className="text-lg font-black text-slate-900 block">{metric.val}</span>
+                        {loadingData ? (
+                          <div className="h-6 w-20 skeleton mb-1" />
+                        ) : (
+                          <span className="text-lg font-black text-slate-900 block">{metric.val}</span>
+                        )}
                         <span className="text-[9px] text-slate-500 font-bold mt-0.5 block">{metric.sub}</span>
                       </div>
                     </div>

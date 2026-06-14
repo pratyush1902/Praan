@@ -12,41 +12,37 @@ export function useUser() {
 
   useEffect(() => {
     const supabase = createClient()
-
-    async function fetchUser() {
-      const { data: { user } } = await supabase.auth.getUser()
-      setUser(user)
-
-      if (user) {
-        const { data } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', user.id)
-          .single()
-        setProfile(data)
-      }
-      setLoading(false)
-    }
-
-    fetchUser()
+    let isMounted = true
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
-        setUser(session?.user ?? null)
-        if (session?.user) {
+        const currentUser = session?.user ?? null
+        if (!isMounted) return
+
+        setUser(currentUser)
+        if (currentUser) {
           const { data } = await supabase
             .from('profiles')
             .select('*')
-            .eq('id', session.user.id)
+            .eq('id', currentUser.id)
             .single()
-          setProfile(data)
+          if (isMounted) {
+            setProfile(data)
+            setLoading(false)
+          }
         } else {
-          setProfile(null)
+          if (isMounted) {
+            setProfile(null)
+            setLoading(false)
+          }
         }
       }
     )
 
-    return () => subscription.unsubscribe()
+    return () => {
+      isMounted = false
+      subscription.unsubscribe()
+    }
   }, [])
 
   return { user, profile, loading }
