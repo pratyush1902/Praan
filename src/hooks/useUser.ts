@@ -14,6 +14,43 @@ export function useUser() {
     const supabase = createClient()
     let isMounted = true
 
+    async function checkUser() {
+      try {
+        const { data: { user: currentUser }, error: authErr } = await supabase.auth.getUser()
+        if (!isMounted) return
+
+        if (authErr || !currentUser) {
+          setUser(null)
+          setProfile(null)
+          setLoading(false)
+          return
+        }
+
+        setUser(currentUser)
+
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .eq('id', currentUser.id)
+          .single()
+        
+        if (isMounted) {
+          if (error) {
+            console.error("Error fetching profile:", error)
+          }
+          setProfile(data || null)
+          setLoading(false)
+        }
+      } catch (e) {
+        console.error("Unexpected error checking user:", e)
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    checkUser()
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
         const currentUser = session?.user ?? null
@@ -29,13 +66,13 @@ export function useUser() {
               .single()
             if (isMounted) {
               if (error) {
-                console.error("Error fetching profile:", error)
+                console.error("Error fetching profile in onAuthStateChange:", error)
               }
               setProfile(data || null)
+              setLoading(false)
             }
           } catch (e) {
-            console.error("Unexpected error fetching profile:", e)
-          } finally {
+            console.error("Unexpected error fetching profile in onAuthStateChange:", e)
             if (isMounted) {
               setLoading(false)
             }
