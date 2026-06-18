@@ -21,14 +21,24 @@ export function useUser() {
 
         setUser(currentUser)
         if (currentUser) {
-          const { data } = await supabase
-            .from('profiles')
-            .select('*')
-            .eq('id', currentUser.id)
-            .single()
-          if (isMounted) {
-            setProfile(data)
-            setLoading(false)
+          try {
+            const { data, error } = await supabase
+              .from('profiles')
+              .select('*')
+              .eq('id', currentUser.id)
+              .single()
+            if (isMounted) {
+              if (error) {
+                console.error("Error fetching profile:", error)
+              }
+              setProfile(data || null)
+            }
+          } catch (e) {
+            console.error("Unexpected error fetching profile:", e)
+          } finally {
+            if (isMounted) {
+              setLoading(false)
+            }
           }
         } else {
           if (isMounted) {
