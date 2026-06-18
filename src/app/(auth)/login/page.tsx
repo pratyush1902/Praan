@@ -21,9 +21,14 @@ export default function LoginPage() {
     setError(null)
     setLoading(true)
 
-    const { error } = await signIn(email, password)
-    if (error) {
-      setError(error)
+    try {
+      const { error } = await signIn(email, password)
+      if (error) {
+        setError(error)
+      }
+    } catch (err: any) {
+      setError(err.message || 'An unexpected error occurred during sign in.')
+    } finally {
       setLoading(false)
     }
   }
@@ -31,9 +36,15 @@ export default function LoginPage() {
   async function handleGoogleLogin() {
     setError(null)
     setGoogleLoading(true)
-    const { error } = await signInWithGoogle()
-    if (error) {
-      setError(error)
+
+    try {
+      const { error } = await signInWithGoogle()
+      if (error) {
+        setError(error)
+      }
+    } catch (err: any) {
+      setError(err.message || 'An unexpected error occurred during Google sign in.')
+    } finally {
       setGoogleLoading(false)
     }
   }
