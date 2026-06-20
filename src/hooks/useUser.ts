@@ -11,8 +11,16 @@ export function useUser() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const supabase = createClient()
     let isMounted = true
+    let supabase: ReturnType<typeof createClient>
+
+    try {
+      supabase = createClient()
+    } catch (err) {
+      console.error("Failed to initialize Supabase client:", err)
+      setLoading(false)
+      return
+    }
 
     async function checkUser() {
       try {
@@ -51,44 +59,52 @@ export function useUser() {
 
     checkUser()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        const currentUser = session?.user ?? null
-        if (!isMounted) return
+    let subscription: any = null
+    try {
+      const { data } = supabase.auth.onAuthStateChange(
+        async (event, session) => {
+          const currentUser = session?.user ?? null
+          if (!isMounted) return
 
-        setUser(currentUser)
-        if (currentUser) {
-          try {
-            const { data, error } = await supabase
-              .from('profiles')
-              .select('*')
-              .eq('id', currentUser.id)
-              .single()
-            if (isMounted) {
-              if (error) {
-                console.error("Error fetching profile in onAuthStateChange:", error)
+          setUser(currentUser)
+          if (currentUser) {
+            try {
+              const { data, error } = await supabase
+                .from('profiles')
+                .select('*')
+                .eq('id', currentUser.id)
+                .single()
+              if (isMounted) {
+                if (error) {
+                  console.error("Error fetching profile in onAuthStateChange:", error)
+                }
+                setProfile(data || null)
+                setLoading(false)
               }
-              setProfile(data || null)
-              setLoading(false)
+            } catch (e) {
+              console.error("Unexpected error fetching profile in onAuthStateChange:", e)
+              if (isMounted) {
+                setLoading(false)
+              }
             }
-          } catch (e) {
-            console.error("Unexpected error fetching profile in onAuthStateChange:", e)
+          } else {
             if (isMounted) {
+              setProfile(null)
               setLoading(false)
             }
-          }
-        } else {
-          if (isMounted) {
-            setProfile(null)
-            setLoading(false)
           }
         }
-      }
-    )
+      )
+      subscription = data.subscription
+    } catch (err) {
+      console.error("Failed to subscribe to auth state change:", err)
+    }
 
     return () => {
       isMounted = false
-      subscription.unsubscribe()
+      if (subscription) {
+        subscription.unsubscribe()
+      }
     }
   }, [])
 
