@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/client'
 import { Profile } from '@/lib/types'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { User } from '@supabase/supabase-js'
 
 export function useUser() {
@@ -10,17 +10,19 @@ export function useUser() {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
 
+  // Memoize the client so we don't recreate it on every render or effect run
+  const supabase = useMemo(() => createClient(), [])
+
   useEffect(() => {
     let isMounted = true
-    let supabase: ReturnType<typeof createClient>
 
-    try {
-      supabase = createClient()
-    } catch (err) {
-      console.error("Failed to initialize Supabase client:", err)
-      setLoading(false)
-      return
-    }
+    // Failsafe timeout to prevent infinite loading screens
+    const failsafe = setTimeout(() => {
+      if (isMounted && loading) {
+        console.warn("useUser took too long to resolve, forcing loading to false")
+        setLoading(false)
+      }
+    }, 6000)
 
     async function checkUser() {
       try {
@@ -102,11 +104,12 @@ export function useUser() {
 
     return () => {
       isMounted = false
+      clearTimeout(failsafe)
       if (subscription) {
         subscription.unsubscribe()
       }
     }
-  }, [])
+  }, [supabase])
 
   return { user, profile, loading }
 }
